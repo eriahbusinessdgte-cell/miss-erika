@@ -21,3 +21,8 @@ test("five working days with routine jobs and open tasks due that day", () => {
   assert.equal(w[2].items.filter((i) => i.kind === "task").length, 1);
   assert.ok(w.every((d) => d.items[0].kind === "daily"));
 });
+
+test("the daily report item links to that day's report page, never to a page that doesn't exist", () => {
+  const days = weekAhead("2026-11-30", []);
+  for (const d of days) assert.equal(d.items[0].href, `/reports/${d.date}`);
+});

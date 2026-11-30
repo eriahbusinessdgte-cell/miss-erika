@@ -23,7 +23,7 @@ export function weekAhead(today: string, tasks: WeekTask[]): WeekDay[] {
   for (let i = 0; i < 5; i++) {
     const date = plus(start, i);
     const w = dow(date);
-    const items: WeekItem[] = [{ text: "Review and send the daily client report to Michael", kind: "daily", href: "/reports" }];
+    const items: WeekItem[] = [{ text: "Review and send the daily client report to Michael", kind: "daily", href: `/reports/${date}` }];
     if (w === 1) items.push({ text: "Check in with every active Telegram client", kind: "weekly", href: "/kpis/checkins" }, { text: "Look for this week's Hot Seat participants", kind: "weekly" });
     if (w === 2) items.push({ text: "Review quiet clients and flag them to Michael", kind: "weekly", href: "/kpis/quiet" });
     if (w === 3) items.push({ text: "Send Michael the Hot Seat report for Thursday", kind: "weekly" });

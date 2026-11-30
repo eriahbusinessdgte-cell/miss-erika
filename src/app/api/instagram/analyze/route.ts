@@ -83,14 +83,14 @@ export async function POST(req: Request) {
     if (!ai.ok) return fail(ai.error);
     const parsed = parseIgAnalysis(extractJson(ai.text), lead.stage);
     if (!parsed) { retryNote = "the answer was not valid JSON with all required keys"; continue; }
-    analysis = parsed;
+    analysis = { ...parsed, options: parsed.options.slice(0, 1) }; // one reply only
     problems = parsed.needs_michael ? [] : Array.from(new Set(parsed.options.flatMap((o) => checkMichaelReply(o.reply, { stage: parsed.stage, allowedUrls, previous: sent }))));
-    if (!parsed.needs_michael && parsed.options.length < 3) problems = [...problems, "give exactly 3 options"];
+    if (!parsed.needs_michael && parsed.options.length < 1) problems = [...problems, "write one reply"];
     if (problems.length === 0) break;
     retryNote = problems.join(", ");
   }
   if (!analysis) return fail("The AI's answer couldn't be read. Press Retry.");
-  // Keep every option that follows the Bible's rules. Overlap with earlier wording alone is fine (Erika can tweak it).
+  // Keep the reply only if it follows the Bible's rules. Overlap with earlier wording alone is fine (Erika can tweak it).
   // If none is usable, don't guess: leave it for Michael.
   if (!analysis.needs_michael) {
     const blocking = (reply: string) => checkMichaelReply(reply, { stage: analysis!.stage, allowedUrls, previous: sent }).filter((p) => !p.startsWith("repeats wording"));

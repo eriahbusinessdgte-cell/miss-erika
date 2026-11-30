@@ -291,7 +291,7 @@ export default function LeadPage() {
               const holes = placeholdersIn(d.body);
               return (
                 <div key={d.id} className="bubble draft">
-                  {d.option_no ? <span className="who">Option {d.option_no}: {d.option_label}{d.option_purpose ? ` · ${d.option_purpose}` : ""}</span> : null}
+                  {d.option_no && options.length > 1 ? <span className="who">Option {d.option_no}: {d.option_label}{d.option_purpose ? ` · ${d.option_purpose}` : ""}</span> : null}
                   {editing === d.id ? (
                     <>
                       <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={5} style={{ width: "100%" }} aria-label="Edit draft" />
@@ -309,7 +309,7 @@ export default function LeadPage() {
                         <button className="btn" onClick={() => copyDraft(d)}>Copy</button>
                         <button className="btn primary" onClick={() => markSent(d)} disabled={holes.length > 0}>Mark as Sent</button>
                         <button className="btn" onClick={() => { setEditing(d.id); setEditText(d.body); }}>Edit</button>
-                        {!d.option_no && <button className="btn" onClick={() => regenerate(d)} disabled={ai !== "idle" || (d.kind === "reply" && unreplied.length === 0)}>Regenerate</button>}
+                        {(!d.option_no || options.length === 1) && <button className="btn" onClick={() => regenerate(d)} disabled={ai !== "idle" || (d.kind === "reply" && unreplied.length === 0)}>Regenerate</button>}
                         <button className="btn" onClick={() => saveExample(d.body, "approved_edit")}>Save as approved example</button>
                         <button className="btn" onClick={async () => { if (!window.confirm("Discard this draft? It won't be sent or counted.")) return; await supabase.from("ig_drafts").update({ status: "superseded" }).eq("id", d.id); await load(); reloadLeads(); }}>Discard</button>
                       </div>
@@ -327,17 +327,17 @@ export default function LeadPage() {
           {ai === "idle" && lead.needs_michael && shown.length === 0 && unreplied.length > 0 && <p className="sub">No draft was written because this one needs Michael.</p>}
 
           {note && <div className="banner info" role="status">{note}</div>}
-          {settings?.ig_auto_paused && <p className="sub" style={{ marginTop: 10 }}>Instagram auto-replies are paused today. Nothing is drafted by itself; use the buttons below if you want options for this chat.</p>}
+          {settings?.ig_auto_paused && <p className="sub" style={{ marginTop: 10 }}>Instagram auto-replies are paused today. Nothing is drafted by itself; use the button below if you want a reply for this chat.</p>}
           {newestIn && (
             <div style={{ marginTop: 14, borderTop: "1px solid var(--line)", paddingTop: 12, display: "grid", gap: 8 }}>
-              <label htmlFor="ig-instr" className="panel-title" style={{ margin: 0 }}>Extra instruction for the next options</label>
+              <label htmlFor="ig-instr" className="panel-title" style={{ margin: 0 }}>Extra instruction for the next reply</label>
               <textarea id="ig-instr" rows={2} value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder="For example: make it warmer, shorter, don't pitch yet, move towards a call…" />
               <div className="row" style={{ flexWrap: "wrap" }}>
                 {["Make this shorter", "Make it warmer", "More heartfelt", "Introduce Peaceful Path", "Move towards a discovery call", "Don't ask another question", "Be more direct", "Don't pitch yet", "Explain Michael's approach", "Address their concern about money", "Make it sound more like Michael", "Acknowledge what they shared more deeply", "Don't repeat what we've already said"].map((c) => (
                   <button key={c} type="button" className="btn" style={{ fontSize: 12, padding: "3px 10px" }} onClick={() => setInstruction((x) => (x.trim() ? x.trim() + ". " + c : c))}>{c}</button>
                 ))}
               </div>
-              <div><button className="btn primary" type="button" disabled={ai !== "idle"} onClick={() => regenerateWith(instruction)}>{shown.some((d) => d.option_no) ? "Write new options" : "Write three options"}</button></div>
+              <div><button className="btn primary" type="button" disabled={ai !== "idle"} onClick={() => regenerateWith(instruction)}>{shown.length > 0 ? "Write a new reply" : "Write a reply"}</button></div>
             </div>
           )}
 

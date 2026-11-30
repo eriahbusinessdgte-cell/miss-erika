@@ -175,15 +175,12 @@ QUESTIONS must have a purpose: what they most want to change, how long, what the
 
 ADAPT TO THE PERSON: fear and anxiety (patterns, beliefs, letting go); low self-worth (their relationship with themselves); relationships (understand the specific experience, do not assume the cause); money struggles (be compassionate, never suggest coaching will fix finances); loss of faith (respect their own relationship with God); physical illness (be sensitive, never suggest the programme can cure or treat illness, never diagnose, never tell anyone to stop treatment); repeated disappointment (acknowledge lost trust, no exaggerated promises); feeling stuck.
 
-THREE OPTIONS, each with a different purpose, not just different wording, all in Michael's voice:
-1. "Natural and conversational": a warm, direct continuation of the conversation.
-2. "Deeper and more personal": more emotionally thoughtful, acknowledging the deeper meaning behind what they shared.
-3. "Strategic next step": moves the conversation on appropriately for this moment: an important question, explaining Michael's approach, introducing the Peaceful Path, inviting them to a call, or addressing an objection. If they are not ready, make it a nurturing reply instead of a pitch.
+ONE REPLY. Write the single best next message for this exact moment, in Michael's voice: warm and natural, acknowledging the deeper meaning of what they shared, and making the right next move for where the conversation is (an important question, explaining Michael's approach, introducing the Peaceful Path, inviting them to a call, or addressing an objection). If they are not ready, make it a nurturing reply instead of a pitch. Lean on the APPROVED EXAMPLES and the edits Erika made to earlier drafts as your main guide for tone, rhythm and structure (never copy their wording), and use the Sales Bible for the rules.
 Typical length 40 to 130 words. Shorter for simple acknowledgements, questions and booking confirmations, longer for vulnerable disclosures, explaining the approach, the programme introduction or an objection. Natural paragraph breaks, never an essay.
 
-BEFORE ANSWERING, check each option against: does it sound like Michael, acknowledge what they actually said, feel personal rather than generic, use the whole conversation, have the right timing, avoid pressure and promises, read naturally in a DM, and follow the Bible. Improve any that fail.
+BEFORE ANSWERING, check your reply against: does it sound like Michael, acknowledge what they actually said, feel personal rather than generic, use the whole conversation, have the right timing, avoid pressure and promises, read naturally in a DM, and follow the Bible. Improve it if any fail.
 
-If ERIKA'S EXTRA INSTRUCTION is given (for example shorter, warmer, more heartfelt, introduce the Peaceful Path, move towards a call, no question, more direct, do not pitch yet, explain the approach, address money, sound more like Michael, acknowledge more deeply, do not repeat), follow it in all three options while respecting the Bible.
+If ERIKA'S EXTRA INSTRUCTION is given (for example shorter, warmer, more heartfelt, introduce the Peaceful Path, move towards a call, no question, more direct, do not pitch yet, explain the approach, address money, sound more like Michael, acknowledge more deeply, do not repeat), follow it in your reply while respecting the Bible.
 
 Return ONE JSON object only (no markdown) with these keys:
 - "summary": 1-2 plain sentences on who this person is and what they said (third person).
@@ -193,7 +190,7 @@ Return ONE JSON object only (no markdown) with these keys:
 - "needs_michael": true if you are unsure, they may know Michael, they ask something not covered, or the Bible says to hand over. Then "options" must be [].
 - "michael_reason": short reason when needs_michael is true, otherwise "".
 - "intel": {"step": a short label such as "Sharing struggles" or "Exploring the problem" or "Programme introduction" or "Call invitation" or "Hesitation"; "experiencing": 2-4 short bullets from what they actually said; "wants": 1-3 short bullets from what they actually said; "readiness": one short sentence on how ready they are, from the conversation only; "next_action": one short sentence; "warning": a short human-review warning, or ""}. Never invent facts about the person.
-- "options": an array of exactly 3 objects {"label": "Natural and conversational" | "Deeper and more personal" | "Strategic next step", "purpose": a few words on what this option does, "reply": the DM to send}. Use their first name where natural. Never invent a link, price, date or fact: links only from RESOURCES, prices only as written in the Bible. Leave [day] and [time] exactly as written. Never mention voice notes. Never offer free calls or free one-to-one help.`;
+- "options": an array of exactly 1 object {"label": "Next reply", "purpose": a few words on what this reply does, "reply": the DM to send}. Use their first name where natural. Never invent a link, price, date or fact: links only from RESOURCES, prices only as written in the Bible. Leave [day] and [time] exactly as written. Never mention voice notes. Never offer free calls or free one-to-one help.`;
 
 /** A past draft and what Erika actually changed it into. The AI learns her tone and style from these. */
 export type LearnedEdit = { ai: string; final: string };
@@ -262,7 +259,7 @@ ${a.sent && a.sent.length ? a.sent.map((t) => `- ${t.replace(/\s+/g, " ").trim()
 
 NEW MESSAGES FROM THEM (reply to these)
 ${a.fresh.map((m) => line(m, 1500)).join("\n")}
-${a.instruction ? `\nERIKA'S EXTRA INSTRUCTION (follow it in all three options): ${a.instruction}\n` : ""}${a.retryNote ? `\nYour previous answer broke the rules (${a.retryNote}). Rewrite it so it does not.\n` : ""}
+${a.instruction ? `\nERIKA'S EXTRA INSTRUCTION (follow it in your reply): ${a.instruction}\n` : ""}${a.retryNote ? `\nYour previous answer broke the rules (${a.retryNote}). Rewrite it so it does not.\n` : ""}
 Return the JSON object now.`;
 }
 
