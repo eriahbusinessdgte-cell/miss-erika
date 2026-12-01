@@ -23,3 +23,10 @@ test("lists chats whose newest message is the client's and that need a reply, ne
 test("chats without any message are skipped", () => {
   assert.deepEqual(waitingForReply([{ id: "a", name: "A", needs_reply: true }], {}), []);
 });
+
+test("adminOnly leaves out chats that need Michael personally", () => {
+  const rows = [{ id: "a", name: "A", needs_reply: true }, { id: "m", name: "M", needs_reply: true, needs_michael: true }];
+  const previews = { a: p("incoming", "2026-11-26T10:00:00Z"), m: p("incoming", "2026-11-26T11:00:00Z") };
+  assert.deepEqual(waitingForReply(rows, previews).map((x) => x.id), ["m", "a"]);
+  assert.deepEqual(waitingForReply(rows, previews, { adminOnly: true }).map((x) => x.id), ["a"]);
+});

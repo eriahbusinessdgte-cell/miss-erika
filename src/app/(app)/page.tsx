@@ -237,7 +237,7 @@ export default function Dashboard() {
           <div className="card-head"><h2><Icon name="users" /> Client Overview</h2><Link href="/telegram" className="btn">Open clients</Link></div>
           <div className="scores">
             <div className="score"><b>{clients.filter((c) => c.status === "Active").length}</b><span>Active</span></div>
-            <div className="score"><b>{clients.filter((c) => c.needs_reply).length}</b><span>Need a reply</span></div>
+            <div className="score"><b>{clients.filter((c) => c.needs_reply && !c.needs_michael).length}</b><span>You can reply to</span></div>
             <div className="score"><b>{clients.filter((c) => c.needs_michael).length}</b><span>Waiting for Michael</span></div>
           </div>
         </section>
@@ -255,7 +255,7 @@ export default function Dashboard() {
             <ul className="list">{overdue.map((t) => <TaskRow key={t.id} task={t} onEdit={setEditing} />)}</ul>
           )}
         </section>
-        <ClientList title="Telegram messages needing a response" icon="telegram" empty="Every client message has a sent reply." list={clients.filter((c) => c.needs_reply).map((c) => ({ id: c.id, name: c.name, sub: c.summary || "New message", urgency: c.urgency }))} />
+        <ClientList title="Telegram: who you can respond to" icon="telegram" empty="No admin messages waiting for you." list={clients.filter((c) => c.needs_reply && !c.needs_michael).map((c) => ({ id: c.id, name: c.name, sub: c.summary || "New message", urgency: c.urgency }))} />
         <ClientList title="Waiting for Michael's personal response" icon="users" empty="Nothing waiting for Michael." list={[
           ...clients.filter((c) => c.needs_michael).map((c) => ({ id: c.id, name: c.name, sub: c.michael_reason || "Needs your personal response", urgency: c.urgency })),
           ...quietOpen.map((f) => ({ id: f.client_id, name: `${clients.find((c) => c.id === f.client_id)?.name || "Client"} (quiet client)`, sub: f.note || "Flagged as quiet", urgency: null })),

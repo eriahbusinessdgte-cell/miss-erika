@@ -16,7 +16,7 @@ export function RespondCard({ kind }: { kind: "telegram" | "instagram" }) {
   const rows = isTg ? clients : leads;
   const [previews] = usePreviews(isTg ? "client" : "lead", rows);
   const tz = settings?.timezone || "Asia/Manila";
-  const items = useMemo(() => waitingForReply(rows as never, previews), [rows, previews]);
+  const items = useMemo(() => waitingForReply(rows as never, previews, { adminOnly: isTg }), [rows, previews, isTg]);
   const base = isTg ? "/telegram" : "/instagram";
 
   return (

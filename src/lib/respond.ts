@@ -16,11 +16,13 @@ type Prev = { direction: "incoming" | "outgoing"; sender: string; body: string; 
  * A chat is waiting for a response when its newest message is from the client and either the app has
  * flagged it as needing a reply or it is still marked unread (a fresh scan that hasn't been opened yet).
  * Sorted by the newest message, most recent first, like a chat list.
+ * With adminOnly, chats that need Michael personally are left out: those are his to answer, not Erika's.
  */
-export function waitingForReply(rows: Row[], previews: Record<string, Prev | undefined>): RespondItem[] {
+export function waitingForReply(rows: Row[], previews: Record<string, Prev | undefined>, opts: { adminOnly?: boolean } = {}): RespondItem[] {
   const out: RespondItem[] = [];
   for (const r of rows) {
     if (r.archived || r.status === "Archived") continue;
+    if (opts.adminOnly && r.needs_michael) continue;
     const p = previews[r.id];
     if (!p || p.direction !== "incoming") continue;
     if (!r.needs_reply && !p.unread) continue;

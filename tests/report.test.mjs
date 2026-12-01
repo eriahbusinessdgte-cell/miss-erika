@@ -75,12 +75,12 @@ test("a note that talks to Erika or about Michael is replaced by the summary", (
   assert.doesNotMatch(r.body, /let Michael know/);
 });
 test("clients who wrote but need no response get one line, spoken to Michael", () => {
-  const r = run([inc("a", 10, an({ internal_report: "Anita thanks you for your support." })), inc("b", 20, need({}))]);
+  const r = run([inc("a", 10, an({ reply_needed: false, internal_report: "Anita thanks you for your support." })), inc("b", 20, need({}))]);
   assert.match(r.body, /Also messaged, no response needed from you:\n- Anita Gossow: Anita thanks you for your support\./);
   assert.match(r.body, /1 client needs your personal response\./);
 });
 test("a stored line that names Michael is turned into 'you'", () => {
-  const r = run([inc("a", 10, an({ internal_report: "", summary: "Anita thanks Michael for his support." }))]);
+  const r = run([inc("a", 10, an({ reply_needed: false, internal_report: "", summary: "Anita thanks Michael for his support." }))]);
   assert.match(r.body, /Anita thanks you for your support\./);
 });
 test("Erika told the client Michael will respond personally -> listed as waiting for him, with her reply noted", () => {
@@ -88,4 +88,21 @@ test("Erika told the client Michael will respond personally -> listed as waiting
   assert.match(r.body, /1 client needs your personal response\./);
   assert.match(r.body, /Waiting for you: I told Anita you would respond personally\./);
   assert.match(r.body, /I've replied to Anita\./);
+});
+
+test("chats that only need admin help are left out of Michael's report", () => {
+  const r = run([inc("a", 10, an({ reply_needed: true, internal_report: "Anita asks for the booking link." })), inc("b", 20, need({}))]);
+  assert.doesNotMatch(r.body, /booking link/);
+  assert.doesNotMatch(r.body, /Also messaged/);
+  assert.match(r.body, /1 client needs your personal response\./);
+});
+
+test("a client Michael already answered on Telegram is not in the report at all, analysed or not", () => {
+  const michaelReply = { ...out("a", 30), sender: "michael", body: "Thanks Anita, we will sort it out." };
+  const analysed = run([inc("a", 10, need({})), michaelReply]);
+  assert.doesNotMatch(analysed.body, /Anita/);
+  assert.doesNotMatch(analysed.body, /Also messaged/);
+  const notAnalysed = run([inc("a", 10, null), michaelReply]);
+  assert.doesNotMatch(notAnalysed.body, /Anita/);
+  assert.equal(notAnalysed.counts.unanalysed, 0);
 });

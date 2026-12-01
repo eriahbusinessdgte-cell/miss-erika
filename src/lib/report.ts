@@ -67,6 +67,8 @@ export function buildReport(args: {
     // By unread chat we compare real send times, because history imported together shares one saved time.
     const at = (m: RMessage) => (byUnread ? m.sent_at : m.created_at);
     const newest = Math.max(...fresh.map(at));
+    // Michael has already written back to this client on Telegram: there is nothing to tell him, and nothing to analyse.
+    if (mine.some((m) => m.direction === "outgoing" && m.sender === "michael" && at(m) > newest)) continue;
     const withAnalysis = [...fresh].filter((m) => m.analysis).sort((x, y) => at(y) - at(x))[0];
     const a = withAnalysis?.analysis || null;
     if (!a) {
@@ -77,14 +79,12 @@ export function buildReport(args: {
     const promised = mine.some((m) => m.direction === "outgoing" && m.sender !== "michael" && at(m) > newest && promisesMichael(m.body || ""));
     const needs = a.needs_michael || c.needs_michael || promised;
     if (!needs) {
-      // Chats that wrote in but need no response from Michael: one line each so nothing is invisible.
+      // Chats that only need admin help are Erika's to answer, so they never go in Michael's report.
+      // What's left is a client who wrote in and needs no response from anyone (a thank-you, say): one line so it isn't invisible.
       const answeredAfter = mine.some((m) => m.direction === "outgoing" && at(m) > newest);
-      if (!answeredAfter) fyi.push(`- ${c.name}: ${lineFor(a)}`);
+      if (!answeredAfter && a.reply_needed === false) fyi.push(`- ${c.name}: ${lineFor(a)}`);
       continue;
     }
-    // Once Michael has personally written back after the client's message, there is nothing left for him to do.
-    const michaelAnswered = mine.some((m) => m.direction === "outgoing" && m.sender === "michael" && at(m) > newest);
-    if (michaelAnswered) continue;
     const replied = mine.some((m) => m.direction === "outgoing" && m.sender !== "michael" && at(m) > newest);
     if (replied) sent++;
     else pending++;

@@ -108,7 +108,9 @@ export default function DailyReportPage() {
     const out: { client_id: string; id: string }[] = [];
     for (const cid of unreadIds) {
       const inc = msgs.filter((m) => m.client_id === cid && m.direction === "incoming").sort((a, b) => new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime())[0];
-      if (inc && !inc.analysis) out.push({ client_id: cid, id: inc.id });
+      // If Michael already answered this client on Telegram, the report skips the chat, so don't spend an analysis on it.
+      const michaelAnswered = !!inc && msgs.some((m) => m.client_id === cid && m.direction === "outgoing" && m.sender === "michael" && new Date(m.sent_at).getTime() > new Date(inc.sent_at).getTime());
+      if (inc && !inc.analysis && !michaelAnswered) out.push({ client_id: cid, id: inc.id });
     }
     return out;
   }, [msgs, unreadIds]);
