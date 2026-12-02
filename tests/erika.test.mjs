@@ -52,7 +52,7 @@ test("good Erika replies pass", () => {
 
 test("analysis from the model is validated and tags are limited to the approved list", () => {
   const a = parseAnalysis(
-    { summary: "Ant shared a progress update.", tags: ["client update", "MADE UP", "speaking request", "personal update", "administrative"], urgency: "medium priority", needs_michael: false, michael_reason: "x", internal_report: "You...", reply: "Hi Ant, thanks." },
+    { summary: "Ant shared a progress update.", tags: ["client update", "MADE UP", "speaking request", "personal update", "administrative"], urgency: "medium priority", needs_michael: false, admin_kind: "link", michael_reason: "x", internal_report: "You...", reply: "Hi Ant, thanks." },
     "Thanks"
   );
   assert.deepEqual(a.tags, ["CLIENT UPDATE", "SPEAKING REQUEST", "PERSONAL UPDATE"]);
@@ -100,4 +100,23 @@ test("report notes must brief Michael about the client", () => {
   assert.equal(badInternalReport("You need to let Michael know Deborah is wondering about sleep."), true);
   assert.equal(badInternalReport("Please pass this on so he can reply."), true);
   assert.equal(badInternalReport("Deborah is wondering whether drifting in and out of sleep during meditation is okay. She would like your guidance."), false);
+});
+
+test("admin questions stay Erika's, everything else wanting a reply goes to Michael", () => {
+  const base = { summary: "s", tags: ["CLIENT UPDATE"], urgency: "NOT URGENT", needs_michael: false, reply_needed: true, reply: "Hi" };
+  for (const kind of ["link", "scheduling", "booking", "payment", "access", "logistics", "details"]) {
+    const a = parseAnalysis({ ...base, admin_kind: kind }, "hello");
+    assert.equal(a.admin_kind, kind);
+    assert.equal(a.needs_michael, false);
+  }
+  const personal = parseAnalysis({ ...base, admin_kind: "" }, "I had a lovely week");
+  assert.equal(personal.needs_michael, true);
+  assert.equal(personal.admin_kind, "");
+  assert.equal(parseAnalysis({ ...base }, "hi").needs_michael, true);
+  assert.equal(parseAnalysis({ ...base, admin_kind: "refund" }, "hi").needs_michael, true);
+  const mixed = parseAnalysis({ ...base, admin_kind: "link", needs_michael: true, michael_reason: "worried" }, "hi");
+  assert.equal(mixed.needs_michael, true);
+  assert.equal(mixed.admin_kind, "");
+  const thanks = parseAnalysis({ ...base, reply_needed: false, reply: "" }, "thanks");
+  assert.equal(thanks.needs_michael, false);
 });

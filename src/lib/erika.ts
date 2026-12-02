@@ -27,9 +27,14 @@ export type Analysis = {
   internal_report: string;
   /** false when no reply from Erika is needed (Michael is already in the conversation, or it is a plain closing thank-you). */
   reply_needed: boolean;
+  /** Which kind of admin question this is. "" when the message is not an admin question (Michael's to answer). */
+  admin_kind: AdminKind;
   reply: string;
   flags: string[];
 };
+
+export const ADMIN_KINDS = ["link", "scheduling", "booking", "payment", "access", "logistics", "details"] as const;
+export type AdminKind = (typeof ADMIN_KINDS)[number] | "";
 
 export function firstName(full: string): string {
   return full.trim().split(/\s+/)[0] || full;
@@ -132,6 +137,7 @@ You will receive a client's new Telegram message(s) plus earlier conversation fo
 - "michael_reason": short phrase saying what Michael needs to address ("" if needs_michael is false). Never invent actions.
 - "internal_report": 1-3 sentences for the daily report that Erika sends to Michael as it is. Speak to Michael directly as "you": say what the client shared and what she or he wants from you ("Suzanne thanks you for your support and says she will...", "Deborah would like your guidance on...", "Mark says he has been struggling with..."). Use the client's first name and she/he/they. Never write the name "Michael". Never tell anyone to "let Michael know", "pass this on", "tell him", "please", or give instructions, and never hand Michael jobs ("acknowledge...", "reply to..."). Do not say any reply has been sent. Keep every detail the client actually mentioned, nothing invented.
 - "reply_needed": true or false. Set false ONLY when Erika has nothing to answer: (a) the earlier conversation shows Michael (personally) wrote the most recent message(s) to this client and the client's new message simply continues that conversation with Michael, or (b) the new message is only a closing acknowledgement with no question or request: thanks (including thanks for what Michael or Erika just wrote or said, for example "I understand, thanks for your kind words and time"), ok, got it, an emoji, a blessing, or a note that she is feeling better or is praying or reflecting. Set true when the client asks Erika something (admin, scheduling, links, a request), shares news or a concern after Erika's own last message or after a long gap, or starts a new topic. When unsure, use true.
+- "admin_kind": Erika only answers ADMIN questions. Use exactly one of "link" (asks for a booking, Zoom, group call, payment or replay/recording link), "scheduling" (when the next session or call is, rescheduling, cancelling, missed a call), "booking" (cannot book, link not working, which slot), "payment" (price, how to pay, receipt, failed payment, package or renewal), "access" (cannot log in or open the app or course, email not received), "logistics" (time zone, how to join, what to bring, where materials are), "details" (changing their email, phone or name). Use "" for everything else: personal sharing, worries, wins, spiritual or health topics, requests for guidance or advice, refunds, complaints, anything unclear, closing thank-yous. If the message mixes admin with something personal, use "". When unsure, use "".
 - "reply": Erika's draft reply to the client (see voice rules). Use "" when reply_needed is false.
 
 Erika's voice for "reply": warm, kind and genuinely acknowledging, like a caring assistant who read the whole message and is glad the client wrote. Usually 2-4 short sentences. Start with the client's first name. Reflect back ONE specific thing the client actually shared (for example their Thanksgiving prep, joining the Zoom, or their thanks for the blessing) in simple words, without interpreting it or giving advice, so they feel heard and not processed. Then say plainly that the message was received and that you are passing it on to Michael (when it is for him). End with a short warm line such as "Wishing you a lovely day" or "Thinking of you", adapted to the moment. Conversational, personal and sincere, never corporate or template-sounding. UK phrasing where natural. Do not overuse exclamation marks (one at most). Never say "I love that".
@@ -187,6 +193,10 @@ export function badInternalReport(text: string): boolean {
   return /\bmichael\b/i.test(t) || /^you\s+(need|should|must|have to|can|will)\b/i.test(t) || /\b(pass (this|it|that) on|let (him|michael) know|please tell)\b/i.test(t);
 }
 
+function adminKindMixed(flags: string[]) {
+  flags.push("admin_and_personal");
+}
+
 export function parseAnalysis(raw: unknown, clientText: string): Analysis | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
@@ -209,6 +219,8 @@ export function parseAnalysis(raw: unknown, clientText: string): Analysis | null
   const u = String(o.urgency ?? "").toUpperCase().trim();
   let urgency: Urgency = (URGENCIES as readonly string[]).includes(u) ? (u as Urgency) : "MEDIUM PRIORITY";
 
+  const k = String(o.admin_kind ?? "").toLowerCase().trim();
+  const adminKind: AdminKind = (ADMIN_KINDS as readonly string[]).includes(k) ? (k as AdminKind) : "";
   let needs = o.needs_michael === true || o.needs_michael === "true";
   let reason = str(o.michael_reason, 300);
   const flags: string[] = [];
@@ -222,6 +234,12 @@ export function parseAnalysis(raw: unknown, clientText: string): Analysis | null
     }
     flags.push("crisis_wording");
   }
+  // Erika answers only admin questions. Any other message that wants a reply is Michael's.
+  if (replyNeeded && !adminKind && !needs) {
+    needs = true;
+    reason = reason || "Not an admin question, so it is yours to answer";
+  }
+  if (adminKind && needs) adminKindMixed(flags);
   if (needs && !reason) reason = "Needs your personal response";
   if (!needs) reason = "";
 
@@ -233,6 +251,7 @@ export function parseAnalysis(raw: unknown, clientText: string): Analysis | null
     michael_reason: reason,
     internal_report: str(o.internal_report, 1500),
     reply_needed: replyNeeded,
+    admin_kind: needs ? "" : adminKind,
     reply,
     flags,
   };
